@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -57,6 +58,12 @@ fun HomeScreen( navController: NavController,viewModel: TaskViewModel) {
     val context = LocalContext.current
     val userPrefs = remember { UserPreferences(context) }
 
+    val shape = RoundedCornerShape(20.dp)
+
+    //គណនា Progress ពី List
+    val done = tasks.count { it.isCompleted }
+    val total = tasks.size
+    val progress = if(total==0) 0f else done/total.toFloat()
 
     val onAddClick = {
         if (userPrefs.isLoggedIn()) navController.navigate("addTask")
@@ -123,10 +130,10 @@ fun HomeScreen( navController: NavController,viewModel: TaskViewModel) {
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Text("Progress", fontSize = 16.sp, color = Color.White, fontWeight = FontWeight.Bold)
-                        Text("0/1", fontSize = 16.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                        Text("$done/$total", fontSize = 16.sp, color = Color.White, fontWeight = FontWeight.Bold)
                     }
                     LinearProgressIndicator(
-                        progress = { 0.1f },                       // 10% filled
+                        progress = {progress },                       //  filled
                         modifier = Modifier
                             .fillMaxWidth()                        // full width instead of weight
                             .height(6.dp)                          // thickness
@@ -159,7 +166,7 @@ fun HomeScreen( navController: NavController,viewModel: TaskViewModel) {
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = "0/0",
+                text = "$done/$total",
                 fontSize = 22.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Purple,
@@ -168,22 +175,30 @@ fun HomeScreen( navController: NavController,viewModel: TaskViewModel) {
             )
         }
     }
-    if(tasks.isNotEmpty()){
-        LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            contentPadding = PaddingValues(bottom = 80.dp)
-        ) {
-            items(tasks, key = { it.id }) { task ->
-                TaskItem(
-                    task = task,
-                    onToggle = { viewModel.toggleCompleted(task.id) },
-                    onDelete = { viewModel.deleteTask(task.id) }
-                )
+
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        if(tasks.isNotEmpty()){
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(bottom = 80.dp)
+            ) {
+                items(tasks, key = { it.id }) { task ->
+                    TaskItem(
+                        task = task,
+                        onToggle = {
+
+                            viewModel.toggleCompleted(id = task.id)
+                        },
+                        onEdit = {navController.navigate("editTask/${task.id}")},
+                        onDelete = { viewModel.deleteTask(task.id) },
+
+                    )
+                }
             }
+
+        }else{
+            EmptyTaskState(onCreateClick = onAddClick)
         }
-        Text("Item List")
-    }else{
-        EmptyTaskState(onCreateClick = onAddClick)
     }
 
 

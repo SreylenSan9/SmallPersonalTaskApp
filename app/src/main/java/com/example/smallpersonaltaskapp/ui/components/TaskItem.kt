@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxColors
 import androidx.compose.material3.CheckboxDefaults
@@ -39,7 +40,8 @@ import java.util.TimeZone
 fun TaskItem(
     task: Task,
     onToggle: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onEdit:() -> Unit
 ) {
     Row(
         modifier = Modifier
@@ -51,7 +53,7 @@ fun TaskItem(
     ) {
         Checkbox(
             checked = task.isCompleted,
-            onCheckedChange = { onToggle() },
+            onCheckedChange = {  onToggle()},
             colors = CheckboxDefaults.colors(
                 checkedColor = Color.Black,
                 uncheckedColor = Color.Gray,
@@ -62,7 +64,7 @@ fun TaskItem(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = task.title,
-                fontSize = 16.sp,
+                fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = if (task.isCompleted) Color.Gray else DarkText,
                 textDecoration = if (task.isCompleted) TextDecoration.LineThrough else TextDecoration.None
@@ -71,7 +73,7 @@ fun TaskItem(
             if (task.des.isNotBlank()) {
                 Text(
                     text = task.des,
-                    fontSize = 13.sp,
+                    fontSize = 15.sp,
                     color = Color.Gray,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -82,7 +84,7 @@ fun TaskItem(
 
             Text(
                 text = "${task.category.emoji} ${task.category.displayName}  •  ${task.priority.label}",
-                fontSize = 12.sp,
+                fontSize = 14.sp,
                 color = Purple
             )
 
@@ -97,12 +99,18 @@ fun TaskItem(
             }
             val due = listOfNotNull(dateText, timeText).joinToString("  ")
             if (due.isNotEmpty()) {
-                Text(text = "⏰ $due", fontSize = 12.sp, color = Color.Gray)
+                Text(text = "⏰ $due", fontSize = 14.sp, color = Color.Gray)
             }
         }
 
-        IconButton(onClick = onDelete) {
-            Icon(Icons.Outlined.Delete, contentDescription = "Delete", tint = Color.Gray)
-        }
+       Column{
+           IconButton(onClick = onDelete) {
+               Icon(Icons.Outlined.Delete, contentDescription = "Delete", tint = Color.Red)
+           }
+
+           IconButton(onClick = {onEdit()}) {
+               Icon(Icons.Outlined.Edit, contentDescription = "Delete", tint = Color.Blue)
+           }
+       }
     }
 }

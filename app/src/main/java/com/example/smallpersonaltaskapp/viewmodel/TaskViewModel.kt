@@ -34,6 +34,8 @@ class TaskViewModel(application: Application): AndroidViewModel(application) {
         loadTasks()
     }
 
+    fun getById(id: Long): Task? = tasks.value.find { it.id==id }
+
     fun updateTask(task: Task){
         repository.updatedTask(task)
         loadTasks()
@@ -44,7 +46,8 @@ class TaskViewModel(application: Application): AndroidViewModel(application) {
         loadTasks()
     }
 
-    fun toggleCompleted(id: Long){
+    fun toggleCompleted(id: Long) {
         repository.toggleCompleted(id)
+        loadTasks()
     }
 }
