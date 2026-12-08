@@ -25,3 +25,10 @@ val → មិនអាច assign _tasks ទៅ object ថ្មីបាន។
 _tasks → ឈ្មោះ private variable។
 MutableStateFlow → State ដែលអាច Update តម្លៃបាន។
 
+
+//----------------------
+POST_NOTIFICATIONS = សិទ្ធិអនុញ្ញាតឱ្យ App បង្ហាញ Notification។ Android 13 (API 33) ឡើងទៅត្រូវស្នើសុំសិទ្ធិនេះពី User នៅពេលដំណើរការ App។
+Android Developers+1
+
+SCHEDULE_EXACT_ALARM = សិទ្ធិសម្រាប់កំណត់ Alarm នៅម៉ោងជាក់លាក់។ នៅ Android 12 ឡើងទៅ User ត្រូវអនុញ្ញាតតាម Settings ក្នុងករណីដែលប្រើ Exact Alarm។ Android 14 ក៏អាចបិទសិទ្ធិនេះជាលំនាំដើមសម្រាប់ App ថ្មីៗផងដែរ។
+

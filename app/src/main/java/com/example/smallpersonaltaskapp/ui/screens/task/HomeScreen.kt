@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.AlertDialogDefaults.shape
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
@@ -50,7 +51,7 @@ import com.example.smallpersonaltaskapp.ui.theme.DarkText
 import com.example.smallpersonaltaskapp.ui.theme.Purple
 import com.example.smallpersonaltaskapp.ui.theme.PurpleLight
 import com.example.smallpersonaltaskapp.viewmodel.TaskViewModel
-
+import com.example.smallpersonaltaskapp.reminder.NotificationHelper
 @Composable
 fun HomeScreen( navController: NavController,viewModel: TaskViewModel) {
 
@@ -199,6 +200,13 @@ fun HomeScreen( navController: NavController,viewModel: TaskViewModel) {
         }else{
             EmptyTaskState(onCreateClick = onAddClick)
         }
+
+//        Button(onClick = {
+//            NotificationHelper.show(
+//                context, 1L, "Test task", "Hello reminder",
+//                "🛒 Shopping", "High", null, null
+//            )
+//        }) { Text("Test notification") }
     }
 
 
