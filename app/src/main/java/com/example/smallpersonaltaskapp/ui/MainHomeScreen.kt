@@ -10,9 +10,12 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.Analytics
+import androidx.compose.material.icons.outlined.Note
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -32,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.smallpersonaltaskapp.ui.components.TopAppBarTask
 import com.example.smallpersonaltaskapp.data.preferences.UserPreferences
+import com.example.smallpersonaltaskapp.ui.screens.task.AllTaskListScreen
+import com.example.smallpersonaltaskapp.ui.screens.task.AnalysisTaskScreen
 import com.example.smallpersonaltaskapp.ui.screens.task.HomeScreen
 import com.example.smallpersonaltaskapp.ui.screens.task.TaskList
 import com.example.smallpersonaltaskapp.ui.theme.Purple
@@ -76,10 +81,10 @@ fun MainHomeScreen(modifier: Modifier = Modifier,
                         seleteTab.intValue=1
                     },
                     icon={
-                        Icon(Icons.Default.Person, contentDescription = "profile")
+                        Icon(Icons.Outlined.Note, contentDescription = "Plan")
                     },
                     label = {
-                        Text("Profile")
+                        Text("Plan")
                     }
                 )
                 NavigationBarItem(
@@ -88,17 +93,43 @@ fun MainHomeScreen(modifier: Modifier = Modifier,
                         seleteTab.intValue=2
                     },
                     icon={
-                        Icon(Icons.Default.Settings, contentDescription = "setting")
+                        Icon(Icons.Outlined.Analytics, contentDescription = "Analytics")
                     },
                     label = {
-                        Text("Setting")
+                        Text("Status")
                     }
                 )
 
+                NavigationBarItem(
+                    selected = seleteTab.intValue==3,
+                    onClick = {
+                        seleteTab.intValue=3
+                    },
+                    icon={
+                        Icon(Icons.Default.Person, contentDescription = "profile")
+                    },
+                    label = {
+                        Text("Profile")
+                    }
+                )
+//                NavigationBarItem(
+//                    selected = seleteTab.intValue==4,
+//                    onClick = {
+//                        seleteTab.intValue=4
+//                    },
+//                    icon={
+//                        Icon(Icons.Default.Settings, contentDescription = "setting")
+//                    },
+//                    label = {
+//                        Text("Setting")
+//                    }
+//                )
+
             }
         },
+
         floatingActionButton = {
-            if (seleteTab.intValue==0){
+            if (seleteTab.intValue==0 || seleteTab.intValue==1){
                 FloatingActionButton(
                     modifier= Modifier.wrapContentWidth(),
                     shape = RoundedCornerShape(16.dp),
@@ -145,7 +176,11 @@ fun MainHomeScreen(modifier: Modifier = Modifier,
                     )
                 }
                 1->{
-                    TaskList()
+                    AllTaskListScreen(navController = navController,viewModel = viewModel)
+                }
+                2->{
+
+                    AnalysisTaskScreen()
                 }
             }
         }
