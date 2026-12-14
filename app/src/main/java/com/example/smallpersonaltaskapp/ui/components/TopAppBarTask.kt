@@ -133,6 +133,41 @@ fun TopAppBarTask(selectedScreen: Int,navController: NavController) {
 
 
         }
+        2->{
+            TopAppBar(
+                navigationIcon ={
+                    Box(
+                        modifier = Modifier
+                            .padding(horizontal = 10.dp),
+                        contentAlignment = Alignment.Center
+
+                    ){
+                        Text("$displayName ✌️", style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 24.sp))
+                    }
+
+                },
+                title = {
+                    Text(todayInPlan, fontWeight = FontWeight.Bold, color = DarkText)
+                },
+                actions = {
+                    Box(modifier = Modifier
+                        .padding(horizontal = 12.dp)
+                        .size(44.dp)
+                        .border(1.dp, Color(0xFFE6E6F0), shape = RoundedCornerShape(14.dp))
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable {},
+                        contentAlignment = Alignment.Center
+
+                    ){
+                        Icon(imageVector = Icons.Default.Settings, contentDescription = "home")
+
+                    }
+                }
+
+            )
+
+
+        }
     }
 }
 

@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.smallpersonaltaskapp.ui.components.TopAppBarTask
 import com.example.smallpersonaltaskapp.data.preferences.UserPreferences
+import com.example.smallpersonaltaskapp.ui.screens.auth.UserProfile
 import com.example.smallpersonaltaskapp.ui.screens.task.AllTaskListScreen
 import com.example.smallpersonaltaskapp.ui.screens.task.AnalysisTaskScreen
 import com.example.smallpersonaltaskapp.ui.screens.task.HomeScreen
@@ -180,7 +181,11 @@ fun MainHomeScreen(modifier: Modifier = Modifier,
                 }
                 2->{
 
-                    AnalysisTaskScreen()
+                    AnalysisTaskScreen(viewModel = viewModel)
+                }
+                3->{
+
+                    UserProfile(navController = navController)
                 }
             }
         }
