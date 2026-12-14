@@ -172,7 +172,7 @@ fun MainHomeScreen(modifier: Modifier = Modifier,
                     HomeScreen(
                         navController = navController,
                         viewModel=viewModel
-                       
+
                     )
                 }
                 1->{

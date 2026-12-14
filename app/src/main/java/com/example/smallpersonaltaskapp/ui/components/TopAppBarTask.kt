@@ -16,6 +16,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,15 +28,36 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.smallpersonaltaskapp.data.preferences.UserPreferences
 import com.example.smallpersonaltaskapp.ui.theme.DarkText
-
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TopAppBarTask(selectedScreen: Int,navController: NavController) {
 
+
     val context = LocalContext.current
     val userPrefs = remember { UserPreferences(context) }
+
+    android.util.Log.d("USER", "loggedIn=${userPrefs.isLoggedIn()}, user=${userPrefs.getUser()}")
+
+    val backStackEntry by navController.currentBackStackEntryAsState()
+
+    val displayName = remember(backStackEntry) {
+        val fullName = userPrefs.getUser()?.fullName.orEmpty()
+        if (userPrefs.isLoggedIn() && fullName.isNotBlank()) fullName else "Guest"
+    }
+
+    val todayInHomepage = remember {
+        SimpleDateFormat("EEEE, d MMM", Locale.getDefault()).format(Date())
+    }
+    val todayInPlan = remember {
+        SimpleDateFormat("EEEE, d", Locale.getDefault()).format(Date())
+    }
+
     when(selectedScreen){
 
        0->{
@@ -56,7 +78,7 @@ fun TopAppBarTask(selectedScreen: Int,navController: NavController) {
                     }
                 },
                 title = {
-                    Text("Friday, 27", fontWeight = FontWeight.Bold, color = DarkText)
+                    Text(todayInHomepage, fontWeight = FontWeight.Bold, color = DarkText)
                 },
                 actions = {
                     Box(modifier = Modifier
@@ -81,16 +103,16 @@ fun TopAppBarTask(selectedScreen: Int,navController: NavController) {
                 navigationIcon ={
                   Box(
                       modifier = Modifier
-                          .padding(horizontal = 20.dp),
+                          .padding(horizontal = 10.dp),
                        contentAlignment = Alignment.Center
 
                   ){
-                      Text("Hello Alex", style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 24.sp))
+                      Text("Hello $displayName", style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 24.sp))
                   }
 
                 },
                 title = {
-                    Text("Friday, 27", fontWeight = FontWeight.Bold, color = DarkText)
+                    Text(todayInPlan, fontWeight = FontWeight.Bold, color = DarkText)
                 },
                 actions = {
                     Box(modifier = Modifier

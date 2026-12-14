@@ -241,6 +241,7 @@ fun LoginScreen(modifier: Modifier,navController: NavController) {
                 onClick = {
                     if (userPrefs.checkLogin(email.trim(),password)){
                         userPrefs.setLoggedIn(true)
+                        android.util.Log.d("USER", "LOGIN OK, isLoggedIn=${userPrefs.isLoggedIn()}")
                         navController.navigate("homescreen"){
                             popUpTo("login") { inclusive = true }
                         }

@@ -1,6 +1,7 @@
 package com.example.smallpersonaltaskapp.ui.screens.task
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,9 +13,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,7 +41,11 @@ import androidx.navigation.NavController
 import com.example.smallpersonaltaskapp.data.preferences.UserPreferences
 import com.example.smallpersonaltaskapp.ui.components.EmptyTaskState
 import com.example.smallpersonaltaskapp.ui.components.TaskItem
+import com.example.smallpersonaltaskapp.ui.model.TaskCategory
 import com.example.smallpersonaltaskapp.ui.theme.DarkText
+import com.example.smallpersonaltaskapp.ui.theme.GrayText
+import com.example.smallpersonaltaskapp.ui.theme.Purple
+import com.example.smallpersonaltaskapp.ui.theme.PurpleLight
 import com.example.smallpersonaltaskapp.viewmodel.TaskViewModel
 
 enum class TaskFilter(val label: String) {
@@ -49,26 +59,103 @@ fun AllTaskListScreen( navController: NavController,
                       ) {
 
 
-
-
     val tasks by viewModel.task.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val userPrefs = remember { UserPreferences(context) }
 
-
+    //null = "All" categories
+    var selectedCategory by remember { mutableStateOf<TaskCategory?>(null) }
     var selectedFilter by remember { mutableStateOf(TaskFilter.ALL) }
 
+    // ជាន់ទី 1: filter តាម category
+    val categoryTasks = if (selectedCategory == null) tasks
+    else tasks.filter { it.category == selectedCategory }
+
+    // ជាន់ទី 2: filter តាម All / Active / Completed (លើ categoryTasks)
     val filteredTasks = when(selectedFilter){
-        TaskFilter.ALL -> tasks
-        TaskFilter.ACTIVE -> tasks.filter { !it.isCompleted }
-        TaskFilter.COMPLETED -> tasks.filter { it.isCompleted }
+        TaskFilter.ALL -> categoryTasks
+        TaskFilter.ACTIVE -> categoryTasks.filter { !it.isCompleted }
+        TaskFilter.COMPLETED -> categoryTasks.filter { it.isCompleted }
     }
+   // លេខរាប់លើ tab (តាម category ដែលបានជ្រើស)
+    val allCount = categoryTasks.size
+    val activeCount = categoryTasks.count { !it.isCompleted }
+    val doneCount = categoryTasks.count { it.isCompleted }
+
+    // Daily Focus (រាប់ task ទាំងអស់)
+    val totalAll =tasks.size
+    val doneAll = tasks.count{it.isCompleted}
+    val progress = if (totalAll==0) 0f else doneAll/totalAll.toFloat()
+
 
     val onAddClick = {
         if (userPrefs.isLoggedIn()) navController.navigate("addTask")
         else navController.navigate("login")
     }
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+    Column(modifier = Modifier
+        .fillMaxSize()
+        .padding(6.dp)) {
+
+        // ---------- Daily Focus card ----------
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .border(1.dp, Color(0xFFE6E6F0), RoundedCornerShape(20.dp))
+                .background(color = Purple)
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+        Column(modifier = Modifier.weight(1f )) {
+            Text(text = "Keep up the great pace!", fontSize = 18.sp
+            , fontWeight = FontWeight.ExtraBold, color = DarkText)
+            Text(text = "Steady progress across your tasks today", fontSize = 13.sp, color = Color.Gray)
+            Spacer(Modifier.height(16.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatPill(text = "$doneAll Done", dot = Purple)
+                StatPill(text = "${totalAll - doneAll} Pending", dot = Color(0xFFF5B301))
+            }
+            Spacer(Modifier.height(10.dp))
+            Box(contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier.size(64.dp),
+                    strokeWidth = 6.dp,
+                    color = Purple,
+                    trackColor = PurpleLight
+                )
+                Text(
+                    text = "${(progress * 100).toInt()}%",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = DarkText
+                )
+            }
+        }
+
+
+        }
+        Spacer(Modifier.height(16.dp))
+
+        // ---------- Category chips ----------
+
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)){
+            item {
+                CategoryChip(
+                    text = "ALL",
+                    selected = selectedCategory==null,
+                    onClick = {selectedCategory=null}
+                )
+            }
+            items(TaskCategory.entries){category->
+                CategoryChip(text = "${category.emoji} ${category.displayName}",
+                    selected = selectedCategory==category,
+                    onClick = {selectedCategory=category})
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -79,6 +166,13 @@ fun AllTaskListScreen( navController: NavController,
         ) {
             TaskFilter.entries.forEach { filter ->
                 val isSelected = filter== selectedFilter
+
+                val count = when(filter){
+                    TaskFilter.ALL -> allCount
+                    TaskFilter.ACTIVE -> activeCount
+                    TaskFilter.COMPLETED -> doneCount
+                }
+
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -88,19 +182,34 @@ fun AllTaskListScreen( navController: NavController,
                         .clickable() { selectedFilter = filter },
                     contentAlignment = Alignment.Center
                 ){
-
-                    Text(text = filter.label,
-                        fontSize = 14.sp,
-                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                        color = if (isSelected) DarkText else Color.Gray
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(text = filter.label,
+                            fontSize = 14.sp,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                            color = if (isSelected) DarkText else Color.Gray
                         )
+                        Spacer(Modifier.width(6.dp))
+                        Box(modifier = Modifier
+                            .clip(CircleShape)
+                            .background(if (isSelected) PurpleLight else Color(0xFFE3E5EC))
+                            .padding(horizontal = 7.dp, vertical = 2.dp)
+                        ){
+                            Text(
+                                text = "$count",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isSelected) Purple else Color.Gray
+                            )
+                        }
+
+                    }
+
                 }
             }
         }
         Spacer(Modifier.height(12.dp))
 
-
-
+        // ---------- List ----------
         if(tasks.isEmpty()){
             EmptyTaskState(onCreateClick = onAddClick)
 
@@ -139,5 +248,52 @@ fun AllTaskListScreen( navController: NavController,
 //                "🛒 Shopping", "High", null, null
 //            )
 //        }) { Text("Test notification") }
+    }
+}
+
+
+
+
+
+
+@Composable
+private fun CategoryChip(text: String, selected: Boolean, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(20.dp))
+            .background(if (selected) Purple else Color.White)
+            .border(
+                1.dp,
+                if (selected) Purple else Color(0xFFE0E0E8),
+                RoundedCornerShape(20.dp)
+            )
+            .clickable { onClick() }
+            .padding(horizontal = 14.dp, vertical = 8.dp)
+    ) {
+        Text(
+            text = text,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium,
+            color = if (selected) Color.White else Color.DarkGray
+        )
+    }
+}
+@Composable
+private fun StatPill(text: String, dot: Color) {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(20.dp))
+            .border(1.dp, Color(0xFFE6E6F0), RoundedCornerShape(20.dp))
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(dot)
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(text = text, fontSize = 14.sp, color = DarkText)
     }
 }
