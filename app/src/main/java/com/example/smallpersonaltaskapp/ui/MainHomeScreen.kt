@@ -185,7 +185,7 @@ fun MainHomeScreen(modifier: Modifier = Modifier,
                 }
                 3->{
 
-                    UserProfile(navController = navController)
+                    UserProfile(navController = navController,viewModel=viewModel)
                 }
             }
         }

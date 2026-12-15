@@ -22,6 +22,7 @@ class UserPreferences (context: Context){
             .putString("fullname",user.fullName)
             .putString("email",user.email)
             .putString("password",user.password)
+            .putString("profileImageUri",user.profileImageUri)
             .apply()
     }
 
@@ -32,9 +33,16 @@ class UserPreferences (context: Context){
             id = prefs.getInt("id",1),
             fullName = prefs.getString("fullname","") ?: "",
             email = email,
-            password = prefs.getString("password","") ?: ""
+            password = prefs.getString("password","") ?: "",
+            profileImageUri = prefs.getString("profileImageUri",null)
 
         )
+    }
+    // edit function
+    fun updateProfile(fullName:String,email: String,imageUri: String?){
+        val old = getUser()?:return
+        saveUser(old.copy(fullName = fullName, email = email, profileImageUri = imageUri))
+
     }
 
     fun checkLogin(email:String,password: String): Boolean{
