@@ -16,7 +16,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
 import androidx.core.content.ContextCompat
-import com.example.smallpersonaltaskapp.ui.notification.NotificationHelper
 
 class MainActivity : ComponentActivity() {
 

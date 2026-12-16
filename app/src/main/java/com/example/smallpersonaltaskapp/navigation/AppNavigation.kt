@@ -9,8 +9,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.smallpersonaltaskapp.ui.MainHomeScreen
+import com.example.smallpersonaltaskapp.ui.screens.auth.EditProfileScreen
 import com.example.smallpersonaltaskapp.ui.screens.auth.LoginScreen
 import com.example.smallpersonaltaskapp.ui.screens.auth.RegisterScreen
+import com.example.smallpersonaltaskapp.ui.screens.auth.UserProfile
 import com.example.smallpersonaltaskapp.ui.screens.task.EditTaskScreen
 import com.example.smallpersonaltaskapp.ui.screens.task.addTaskScreen
 import com.example.smallpersonaltaskapp.viewmodel.TaskViewModel
@@ -61,6 +63,10 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 viewModel = viewModel
             )
         }
+
+        composable("account") { UserProfile(navController, viewModel) }
+        composable("editProfile") { EditProfileScreen(navController) }
+
 
     }
 }
